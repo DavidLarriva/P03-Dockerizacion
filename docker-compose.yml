@@ -23,9 +23,16 @@ services:
       replicas: ${API_REPLICAS:-2}
     environment:
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      DB_HOST: postgres
+      DB_NOMBRE: campusbite
+      DB_USUARIO: campusbite
+      DB_CLAVE_ARCHIVO: /secreto/clave
+    volumes:
+      - secreto:/secreto:ro
     networks: [frontal, interna]
     depends_on:
       kafka-init: { condition: service_completed_successfully }
+      postgres: { condition: service_healthy }
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/menu')"]
       interval: 5s
@@ -91,6 +98,32 @@ services:
       retries: 10
     restart: unless-stopped
 
+  postgres:
+    image: postgres:17.7-alpine
+    environment:
+      POSTGRES_DB: campusbite
+      POSTGRES_USER: campusbite
+      POSTGRES_PASSWORD_FILE: /secreto/clave
+    volumes:
+      - datos_pg:/var/lib/postgresql/data
+      - secreto:/secreto:ro
+      - ./bd/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks: [interna]
+    depends_on:
+      clave-bd: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U campusbite -d campusbite"]
+      interval: 5s
+      retries: 10
+    restart: unless-stopped
+
+  clave-bd:
+    image: alpine:3.22.2
+    network_mode: none
+    volumes:
+      - secreto:/secreto
+    command: sh -c "[ -f /secreto/clave ] || tr -dc A-Za-z0-9 < /dev/urandom | head -c 32 > /secreto/clave"
+
   kafka:
     image: apache/kafka:3.8.1
     environment:
@@ -129,3 +162,7 @@ networks:
   frontal:
   interna:
     internal: true
+
+volumes:
+  datos_pg:
+  secreto:

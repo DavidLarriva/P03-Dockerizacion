@@ -1,9 +1,11 @@
 # Realizado con IA y revisado por David Larriva
-import copy
-import threading
 import time
 import uuid
 from dataclasses import dataclass
+
+from psycopg.types.json import Jsonb
+
+from .bd import conectar
 
 EN_PROCESO = "EN_PROCESO"
 COMPLETADA = "COMPLETADA"
@@ -34,45 +36,51 @@ class Reserva:
 
 
 class RegistroIdempotencia:
-    def __init__(self, vencimiento_s, reloj=time.monotonic):
+    def __init__(self, vencimiento_s):
         self._vencimiento_s = vencimiento_s
-        self._reloj = reloj
-        self._lock = threading.Lock()
-        self._claves = {}
 
     def reservar(self, clave, huella):
-        with self._lock:
-            entrada = self._claves.get(clave)
+        with conectar() as con:
+            con.execute("SELECT pg_advisory_xact_lock(hashtext(%s))", (clave,))
+            fila = con.execute(
+                "SELECT estado, huella, token, creada, id_pedido, respuesta "
+                "FROM claves_idempotencia WHERE clave = %s",
+                (clave,),
+            ).fetchone()
+            entrada = Entrada(*fila) if fila else None
             if entrada and entrada.estado == EN_PROCESO and self._vencida(entrada):
                 entrada.estado = LIBERADA
             if entrada is None or entrada.estado == LIBERADA:
                 id_pedido = entrada.id_pedido if entrada and entrada.huella == huella else str(uuid.uuid4())
                 token = str(uuid.uuid4())
-                self._claves[clave] = Entrada(EN_PROCESO, huella, token, self._reloj(), id_pedido)
+                con.execute(
+                    "INSERT INTO claves_idempotencia (clave, estado, huella, token, creada, id_pedido) "
+                    "VALUES (%s, %s, %s, %s, %s, %s) "
+                    "ON CONFLICT (clave) DO UPDATE SET estado = EXCLUDED.estado, huella = EXCLUDED.huella, "
+                    "token = EXCLUDED.token, creada = EXCLUDED.creada, id_pedido = EXCLUDED.id_pedido, respuesta = NULL",
+                    (clave, EN_PROCESO, huella, token, time.time(), id_pedido),
+                )
                 return Reserva(NUEVA, token=token, id_pedido=id_pedido)
             if entrada.huella != huella:
                 return Reserva(REUTILIZADA)
             if entrada.estado == EN_PROCESO:
                 return Reserva(EN_CURSO)
-            return Reserva(REPETIDA, respuesta=copy.deepcopy(entrada.respuesta))
+            return Reserva(REPETIDA, respuesta=entrada.respuesta)
 
     def completar(self, clave, token, respuesta):
-        with self._lock:
-            entrada = self._claves.get(clave)
-            if entrada and entrada.token == token:
-                entrada.estado = COMPLETADA
-                entrada.respuesta = copy.deepcopy(respuesta)
+        with conectar() as con:
+            con.execute(
+                "UPDATE claves_idempotencia SET estado = %s, respuesta = %s WHERE clave = %s AND token = %s",
+                (COMPLETADA, Jsonb(respuesta), clave, token),
+            )
 
     def liberar(self, clave, token):
-        with self._lock:
-            entrada = self._claves.get(clave)
-            if entrada and entrada.token == token and entrada.estado == EN_PROCESO:
-                entrada.estado = LIBERADA
-
-    def estado(self, clave):
-        with self._lock:
-            entrada = self._claves.get(clave)
-            return entrada.estado if entrada else None
+        with conectar() as con:
+            con.execute(
+                "UPDATE claves_idempotencia SET estado = %s "
+                "WHERE clave = %s AND token = %s AND estado = %s",
+                (LIBERADA, clave, token, EN_PROCESO),
+            )
 
     def _vencida(self, entrada):
-        return self._reloj() - entrada.creada > self._vencimiento_s
+        return time.time() - entrada.creada > self._vencimiento_s

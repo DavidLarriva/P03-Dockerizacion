@@ -1,6 +1,7 @@
 # Realizado con IA y revisado por David Larriva
-import copy
-import threading
+from psycopg.types.json import Jsonb
+
+from .bd import conectar
 
 COMBINACIONES_VALIDAS = {
     ("PREPARACION", "EN_PREPARACION", "cocina"),
@@ -25,31 +26,45 @@ DESCONOCIDO = "DESCONOCIDO"
 SIN_CAMBIO = "SIN_CAMBIO"
 
 
-class RepositorioPedidos:
-    def __init__(self):
-        self._lock = threading.Lock()
-        self._pedidos = {}
-        self._eventos_procesados = set()
+def leer_para_actualizar(con, id_pedido):
+    fila = con.execute(
+        "SELECT datos FROM pedidos WHERE id_pedido = %s FOR UPDATE", (id_pedido,)
+    ).fetchone()
+    return fila[0] if fila else None
 
+
+def actualizar(con, pedido):
+    con.execute(
+        "UPDATE pedidos SET datos = %s WHERE id_pedido = %s", (Jsonb(pedido), pedido["idPedido"])
+    )
+
+
+class RepositorioPedidos:
     def guardar(self, pedido):
-        with self._lock:
-            self._pedidos[pedido["idPedido"]] = copy.deepcopy(pedido)
+        with conectar() as con:
+            con.execute(
+                "INSERT INTO pedidos (id_pedido, datos) VALUES (%s, %s)",
+                (pedido["idPedido"], Jsonb(pedido)),
+            )
 
     def eliminar(self, id_pedido):
-        with self._lock:
-            self._pedidos.pop(id_pedido, None)
+        with conectar() as con:
+            con.execute("DELETE FROM pedidos WHERE id_pedido = %s", (id_pedido,))
 
     def obtener(self, id_pedido):
-        with self._lock:
-            pedido = self._pedidos.get(id_pedido)
-            return copy.deepcopy(pedido) if pedido else None
+        with conectar() as con:
+            fila = con.execute(
+                "SELECT datos FROM pedidos WHERE id_pedido = %s", (id_pedido,)
+            ).fetchone()
+            return fila[0] if fila else None
 
     def marcar_entregado(self, id_pedido):
-        with self._lock:
-            pedido = self._pedidos.get(id_pedido)
+        with conectar() as con:
+            pedido = leer_para_actualizar(con, id_pedido)
             if pedido:
                 pedido["entregado"] = True
-            return copy.deepcopy(pedido) if pedido else None
+                actualizar(con, pedido)
+            return pedido
 
     def aplicar_evento(self, evento):
         if not isinstance(evento, dict):
@@ -59,11 +74,15 @@ class RepositorioPedidos:
         combinacion = (evento.get("tipo"), evento.get("estado"), evento.get("origen"))
         if not id_evento or not id_pedido or combinacion not in COMBINACIONES_VALIDAS:
             return INVALIDO
-        with self._lock:
-            if id_evento in self._eventos_procesados:
+        with conectar() as con:
+            nuevo = con.execute(
+                "INSERT INTO eventos_procesados (id_evento) VALUES (%s) "
+                "ON CONFLICT DO NOTHING RETURNING id_evento",
+                (id_evento,),
+            ).fetchone()
+            if nuevo is None:
                 return DUPLICADO
-            self._eventos_procesados.add(id_evento)
-            pedido = self._pedidos.get(id_pedido)
+            pedido = leer_para_actualizar(con, id_pedido)
             if pedido is None:
                 return DESCONOCIDO
             tipo, estado, _ = combinacion
@@ -71,9 +90,11 @@ class RepositorioPedidos:
                 if pedido["entregado"]:
                     return SIN_CAMBIO
                 pedido["entregado"] = True
+                actualizar(con, pedido)
                 return APLICADO
             campo, orden = ORDEN[tipo]
             if orden[estado] <= orden[pedido[campo]]:
                 return SIN_CAMBIO
             pedido[campo] = estado
+            actualizar(con, pedido)
             return APLICADO

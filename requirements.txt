@@ -5,3 +5,4 @@ kafka-python==3.0.13
 grpcio==1.85.1
 protobuf==7.36.2
 websockets==17.4
+psycopg[binary]==3.3.9
