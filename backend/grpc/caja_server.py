@@ -1,3 +1,4 @@
+import os
 from concurrent.futures import ThreadPoolExecutor
 
 import grpc
@@ -47,10 +48,11 @@ def iniciar_servidor():
         servidor,
     )
 
-    puerto = servidor.add_insecure_port("[::]:50051")
+    puerto_grpc = os.getenv("PUERTO_GRPC", "50051")
+    puerto = servidor.add_insecure_port(f"[::]:{puerto_grpc}")
     if puerto == 0:
-        raise RuntimeError("No se pudo abrir el puerto gRPC 50051")
+        raise RuntimeError(f"No se pudo abrir el puerto gRPC {puerto_grpc}")
 
     servidor.start()
-    print("Servidor gRPC de Caja escuchando en el puerto 50051")
+    print(f"Servidor gRPC de Caja escuchando en el puerto {puerto_grpc}")
     return servidor
