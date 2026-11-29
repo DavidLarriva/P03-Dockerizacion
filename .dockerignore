@@ -1,0 +1,8 @@
+# Realizado con IA y revisado por David Larriva
+.git
+.env
+.venv
+**/__pycache__
+.claude
+CLAUDE.md
+**/Dockerfile
