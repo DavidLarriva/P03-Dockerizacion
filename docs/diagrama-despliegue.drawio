@@ -1,0 +1,233 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Despliegue CampusBite" id="despliegue">
+    <mxGraphModel dx="1776" dy="969" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1640" pageHeight="990" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="host" parent="1" style="rounded=1;arcSize=24;whiteSpace=wrap;html=1;fillColor=#FAFAFA;strokeColor=#888888;strokeWidth=1.5;fontSize=12;fontColor=#111111;opacity=60;dashed=1;dashPattern=7 5;verticalAlign=top;align=left;" value="" vertex="1">
+          <mxGeometry height="895" width="1620" x="10" y="85" as="geometry" />
+        </mxCell>
+        <mxCell id="t_host" parent="1" style="text;html=1;whiteSpace=wrap;verticalAlign=top;align=left;fontSize=12;fontColor=#555555;fontStyle=1;strokeColor=none;fillColor=none;spacing=0;" value="Docker Compose · proyecto «campusbite»  (docker compose up -d --build)" vertex="1">
+          <mxGeometry height="18" width="600" x="25" y="90" as="geometry" />
+        </mxCell>
+        <mxCell id="usuario" parent="1" style="rounded=1;arcSize=30;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=1.5;fontSize=12;fontColor=#111111;opacity=100;" value="&lt;b&gt;Usuario&lt;/b&gt;&lt;br&gt;navegador / curl" vertex="1">
+          <mxGeometry height="50" width="240" x="700" y="15" as="geometry" />
+        </mxCell>
+        <mxCell id="frontal" parent="1" style="rounded=1;arcSize=28;whiteSpace=wrap;html=1;fillColor=#DCEBFA;strokeColor=#4A90D9;strokeWidth=1.5;fontSize=12;fontColor=#111111;opacity=55;dashed=1;dashPattern=7 5;verticalAlign=top;align=left;" value="" vertex="1">
+          <mxGeometry height="325" width="1580" x="30" y="110" as="geometry" />
+        </mxCell>
+        <mxCell id="t_frontal" parent="1" style="text;html=1;whiteSpace=wrap;verticalAlign=top;align=left;fontSize=12;fontColor=#1F5FA8;fontStyle=1;strokeColor=none;fillColor=none;spacing=0;" value="red «frontal» (bridge): proxy + servicios con ruta pública" vertex="1">
+          <mxGeometry height="18" width="500" x="45" y="114" as="geometry" />
+        </mxCell>
+        <mxCell id="interna" parent="1" style="rounded=1;arcSize=28;whiteSpace=wrap;html=1;fillColor=#FDEBD3;strokeColor=#E08A00;strokeWidth=1.5;fontSize=12;fontColor=#111111;opacity=55;dashed=1;dashPattern=7 5;verticalAlign=top;align=left;" value="" vertex="1">
+          <mxGeometry height="440" width="1580" x="30" y="345" as="geometry" />
+        </mxCell>
+        <mxCell id="t_interna" parent="1" style="text;html=1;whiteSpace=wrap;verticalAlign=top;align=right;fontSize=12;fontColor=#B26A00;fontStyle=1;strokeColor=none;fillColor=none;spacing=0;" value="red «interna» (bridge, internal: true → sin salida a internet ni al host)" vertex="1">
+          <mxGeometry height="18" width="800" x="800" y="752" as="geometry" />
+        </mxCell>
+        <mxCell id="proxy" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#D32F2F;strokeWidth=3;fontSize=12;fontColor=#111111;opacity=100;" value="&lt;b&gt;proxy (nginx:1.29.3-alpine)&lt;/b&gt;&lt;br&gt;escucha :80 · ÚNICA entrada&lt;br&gt;healthy cuando api, caja, estadisticas y notificaciones lo están" vertex="1">
+          <mxGeometry height="70" width="360" x="640" y="145" as="geometry" />
+        </mxCell>
+        <mxCell id="nota_proxy" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=1;fillColor=#FFFDE7;strokeColor=#BDB76B;strokeWidth=1.5;fontSize=11;fontColor=#111111;opacity=100;dashed=1;dashPattern=7 5;" value="&lt;b&gt;Bind mounts (solo lectura)&lt;/b&gt;&lt;br&gt;proxy/nginx.conf · backend/websockets/cliente&lt;br&gt;GET /  →  página del cliente (index.html)" vertex="1">
+          <mxGeometry height="66" width="330" x="1040" y="148" as="geometry" />
+        </mxCell>
+        <mxCell id="api" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=1;fillColor=#E6F4EA;strokeColor=#2E7D32;strokeWidth=1.5;fontSize=12;fontColor=#111111;opacity=100;" value="&lt;b&gt;api ×2 (réplicas)&lt;/b&gt;&lt;br&gt;REST :8000 · consumidor Kafka&lt;br&gt;deploy.replicas = ${API_REPLICAS:-2}" vertex="1">
+          <mxGeometry height="76" width="320" x="70" y="352" as="geometry" />
+        </mxCell>
+        <mxCell id="caja" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=1;fillColor=#E6F4EA;strokeColor=#2E7D32;strokeWidth=1.5;fontSize=12;fontColor=#111111;opacity=100;" value="&lt;b&gt;caja&lt;/b&gt;&lt;br&gt;REST :8001 · servidor gRPC :50051&lt;br&gt;consumidor Kafka" vertex="1">
+          <mxGeometry height="76" width="320" x="450" y="352" as="geometry" />
+        </mxCell>
+        <mxCell id="estadisticas" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=1;fillColor=#E6F4EA;strokeColor=#2E7D32;strokeWidth=1.5;fontSize=12;fontColor=#111111;opacity=100;" value="&lt;b&gt;estadisticas&lt;/b&gt;&lt;br&gt;REST :8002&lt;br&gt;consumidor Kafka" vertex="1">
+          <mxGeometry height="76" width="320" x="830" y="352" as="geometry" />
+        </mxCell>
+        <mxCell id="notificaciones" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=1;fillColor=#E6F4EA;strokeColor=#2E7D32;strokeWidth=1.5;fontSize=12;fontColor=#111111;opacity=100;" value="&lt;b&gt;notificaciones&lt;/b&gt;&lt;br&gt;WebSocket :8765&lt;br&gt;consumidor Kafka" vertex="1">
+          <mxGeometry height="76" width="320" x="1210" y="352" as="geometry" />
+        </mxCell>
+        <mxCell id="kafka" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=1;fillColor=#F1E4F8;strokeColor=#7B3FA0;strokeWidth=2;fontSize=12;fontColor=#111111;opacity=100;" value="&lt;b&gt;kafka (apache/kafka:3.8.1) · :9092 (anuncia kafka:9092)&lt;/b&gt;&lt;br&gt;1 broker KRaft · 3 topics creados por kafka-init · sin volumen" vertex="1">
+          <mxGeometry height="70" width="1080" x="450" y="470" as="geometry" />
+        </mxCell>
+        <mxCell id="postgres" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=1;fillColor=#E3EDFB;strokeColor=#1F5FBF;strokeWidth=2;fontSize=12;fontColor=#111111;opacity=100;" value="&lt;b&gt;postgres (postgres:17.7-alpine)&lt;/b&gt;&lt;br&gt;:5432 · sin puerto publicado&lt;br&gt;init.sql crea 3 tablas la 1ª vez" vertex="1">
+          <mxGeometry height="90" width="320" x="70" y="600" as="geometry" />
+        </mxCell>
+        <mxCell id="facturacion" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=1;fillColor=#E6F4EA;strokeColor=#2E7D32;strokeWidth=1.5;fontSize=12;fontColor=#111111;opacity=100;" value="&lt;b&gt;facturacion&lt;/b&gt;&lt;br&gt;consumidor Kafka + cliente gRPC&lt;br&gt;(sin puerto)" vertex="1">
+          <mxGeometry height="90" width="320" x="450" y="600" as="geometry" />
+        </mxCell>
+        <mxCell id="cocina" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=1;fillColor=#E6F4EA;strokeColor=#2E7D32;strokeWidth=1.5;fontSize=12;fontColor=#111111;opacity=100;" value="&lt;b&gt;cocina&lt;/b&gt;&lt;br&gt;consumidor / productor Kafka&lt;br&gt;(sin puerto)" vertex="1">
+          <mxGeometry height="90" width="320" x="830" y="600" as="geometry" />
+        </mxCell>
+        <mxCell id="kafkainit" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=1;fillColor=#EEEEEE;strokeColor=#777777;strokeWidth=1.5;fontSize=12;fontColor=#111111;opacity=100;dashed=1;dashPattern=7 5;" value="&lt;b&gt;kafka-init  (un solo uso)&lt;/b&gt;&lt;br&gt;crea los topics y termina&lt;br&gt;Exited (0)" vertex="1">
+          <mxGeometry height="90" width="320" x="1210" y="600" as="geometry" />
+        </mxCell>
+        <mxCell id="datos_pg" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=1;fillColor=#FFF3C4;strokeColor=#B8860B;strokeWidth=2;fontSize=12;fontColor=#111111;opacity=100;" value="&lt;b&gt;volumen «datos_pg»&lt;/b&gt;&lt;br&gt;/var/lib/postgresql/data" vertex="1">
+          <mxGeometry height="60" width="320" x="70" y="830" as="geometry" />
+        </mxCell>
+        <mxCell id="secreto" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=1;fillColor=#FFF3C4;strokeColor=#B8860B;strokeWidth=2;fontSize=12;fontColor=#111111;opacity=100;" value="&lt;b&gt;volumen «secreto»&lt;/b&gt;&lt;br&gt;/secreto/clave (ro en postgres y api)" vertex="1">
+          <mxGeometry height="60" width="320" x="450" y="830" as="geometry" />
+        </mxCell>
+        <mxCell id="clavebd" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=1;fillColor=#EEEEEE;strokeColor=#777777;strokeWidth=1.5;fontSize=12;fontColor=#111111;opacity=100;dashed=1;dashPattern=7 5;" value="&lt;b&gt;clave-bd  (un solo uso)&lt;/b&gt;&lt;br&gt;alpine:3.22.2 · sin red · Exited (0)" vertex="1">
+          <mxGeometry height="60" width="320" x="830" y="830" as="geometry" />
+        </mxCell>
+        <mxCell id="leyenda" parent="1" style="rounded=1;arcSize=16;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#999999;strokeWidth=1.5;fontSize=12;fontColor=#111111;opacity=100;verticalAlign=top;align=left;" value="" vertex="1">
+          <mxGeometry height="160" width="420" x="1190" y="808" as="geometry" />
+        </mxCell>
+        <mxCell id="t_ley" parent="1" style="text;html=1;whiteSpace=wrap;verticalAlign=top;align=left;fontSize=12;fontColor=#111111;fontStyle=1;strokeColor=none;fillColor=none;spacing=0;" value="Leyenda" vertex="1">
+          <mxGeometry height="18" width="200" x="1202" y="812" as="geometry" />
+        </mxCell>
+        <mxCell id="lg0" parent="1" style="rounded=0;arcSize=0;whiteSpace=wrap;html=1;fillColor=#333333;strokeColor=#333333;strokeWidth=1;fontSize=12;fontColor=#111111;opacity=100;verticalAlign=top;align=left;" value="" vertex="1">
+          <mxGeometry height="5" width="26" x="1205" y="848" as="geometry" />
+        </mxCell>
+        <mxCell id="lgt0" parent="1" style="text;html=1;whiteSpace=wrap;verticalAlign=top;align=left;fontSize=11;fontColor=#111111;strokeColor=none;fillColor=none;spacing=0;" value="REST / HTTP (vía proxy)" vertex="1">
+          <mxGeometry height="18" width="170" x="1237" y="842" as="geometry" />
+        </mxCell>
+        <mxCell id="lg1" parent="1" style="rounded=0;arcSize=0;whiteSpace=wrap;html=1;fillColor=#7B3FA0;strokeColor=#7B3FA0;strokeWidth=1;fontSize=12;fontColor=#111111;opacity=100;verticalAlign=top;align=left;" value="" vertex="1">
+          <mxGeometry height="5" width="26" x="1205" y="872" as="geometry" />
+        </mxCell>
+        <mxCell id="lgt1" parent="1" style="text;html=1;whiteSpace=wrap;verticalAlign=top;align=left;fontSize=11;fontColor=#111111;strokeColor=none;fillColor=none;spacing=0;" value="Kafka (pub/sub)" vertex="1">
+          <mxGeometry height="18" width="170" x="1237" y="866" as="geometry" />
+        </mxCell>
+        <mxCell id="lg2" parent="1" style="rounded=0;arcSize=0;whiteSpace=wrap;html=1;fillColor=#2E8B57;strokeColor=#2E8B57;strokeWidth=1;fontSize=12;fontColor=#111111;opacity=100;verticalAlign=top;align=left;" value="" vertex="1">
+          <mxGeometry height="5" width="26" x="1205" y="896" as="geometry" />
+        </mxCell>
+        <mxCell id="lgt2" parent="1" style="text;html=1;whiteSpace=wrap;verticalAlign=top;align=left;fontSize=11;fontColor=#111111;strokeColor=none;fillColor=none;spacing=0;" value="gRPC :50051 (interno)" vertex="1">
+          <mxGeometry height="18" width="170" x="1237" y="890" as="geometry" />
+        </mxCell>
+        <mxCell id="lg3" parent="1" style="rounded=0;arcSize=0;whiteSpace=wrap;html=1;fillColor=#E08A00;strokeColor=#E08A00;strokeWidth=1;fontSize=12;fontColor=#111111;opacity=100;verticalAlign=top;align=left;" value="" vertex="1">
+          <mxGeometry height="5" width="26" x="1405" y="848" as="geometry" />
+        </mxCell>
+        <mxCell id="lgt3" parent="1" style="text;html=1;whiteSpace=wrap;verticalAlign=top;align=left;fontSize=11;fontColor=#111111;strokeColor=none;fillColor=none;spacing=0;" value="WebSocket (vía /ws)" vertex="1">
+          <mxGeometry height="18" width="170" x="1437" y="842" as="geometry" />
+        </mxCell>
+        <mxCell id="lg4" parent="1" style="rounded=0;arcSize=0;whiteSpace=wrap;html=1;fillColor=#1F5FBF;strokeColor=#1F5FBF;strokeWidth=1;fontSize=12;fontColor=#111111;opacity=100;verticalAlign=top;align=left;" value="" vertex="1">
+          <mxGeometry height="5" width="26" x="1405" y="872" as="geometry" />
+        </mxCell>
+        <mxCell id="lgt4" parent="1" style="text;html=1;whiteSpace=wrap;verticalAlign=top;align=left;fontSize=11;fontColor=#111111;strokeColor=none;fillColor=none;spacing=0;" value="SQL / volumen" vertex="1">
+          <mxGeometry height="18" width="170" x="1437" y="866" as="geometry" />
+        </mxCell>
+        <mxCell id="lg5" parent="1" style="rounded=0;arcSize=0;whiteSpace=wrap;html=1;fillColor=#D32F2F;strokeColor=#D32F2F;strokeWidth=1;fontSize=12;fontColor=#111111;opacity=100;verticalAlign=top;align=left;" value="" vertex="1">
+          <mxGeometry height="5" width="26" x="1405" y="896" as="geometry" />
+        </mxCell>
+        <mxCell id="lgt5" parent="1" style="text;html=1;whiteSpace=wrap;verticalAlign=top;align=left;fontSize=11;fontColor=#111111;strokeColor=none;fillColor=none;spacing=0;" value="Puerto publicado" vertex="1">
+          <mxGeometry height="18" width="170" x="1437" y="890" as="geometry" />
+        </mxCell>
+        <mxCell id="t_ley2" parent="1" style="text;html=1;whiteSpace=wrap;verticalAlign=top;align=left;fontSize=10;fontColor=#444444;strokeColor=none;fillColor=none;spacing=0;" value="Imágenes propias: python:3.14.5-slim, USER app. Línea punteada = contenedor de un solo uso." vertex="1">
+          <mxGeometry height="40" width="400" x="1202" y="920" as="geometry" />
+        </mxCell>
+        <mxCell id="e_user" edge="1" parent="1" source="usuario" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5000;exitY=1.0000;exitDx=0;exitDy=0;entryX=0.5000;entryY=0.0000;entryDx=0;entryDy=0;strokeColor=#D32F2F;strokeWidth=3;endArrow=block;endFill=1;" target="proxy">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="t_pub" parent="1" style="text;html=1;whiteSpace=wrap;verticalAlign=top;align=left;fontSize=12;fontColor=#D32F2F;fontStyle=1;strokeColor=none;fillColor=none;spacing=0;" value="puerto publicado:  8080 → 80   (${PROXY_PUERTO:-8080})" vertex="1">
+          <mxGeometry height="18" width="600" x="832" y="90" as="geometry" />
+        </mxCell>
+        <mxCell id="e_px_ws" edge="1" parent="1" source="proxy" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5000;exitY=1.0000;exitDx=0;exitDy=0;entryX=0.5000;entryY=0.0000;entryDx=0;entryDy=0;strokeColor=#E08A00;strokeWidth=2;endArrow=block;endFill=1;" target="notificaciones">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="820" y="280" />
+              <mxPoint x="1370" y="280" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="t_px_ws" parent="1" style="text;html=1;whiteSpace=wrap;verticalAlign=top;align=left;fontSize=11;fontColor=#E08A00;fontStyle=1;strokeColor=none;fillColor=none;spacing=0;" value="/ws  (Upgrade)" vertex="1">
+          <mxGeometry height="18" width="160" x="1378" y="296" as="geometry" />
+        </mxCell>
+        <mxCell id="e_px_api" edge="1" parent="1" source="proxy" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5000;exitY=1.0000;exitDx=0;exitDy=0;entryX=0.5000;entryY=0.0000;entryDx=0;entryDy=0;strokeColor=#333333;strokeWidth=2;endArrow=block;endFill=1;" target="api">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="820" y="280" />
+              <mxPoint x="230" y="280" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="t_px_api" parent="1" style="text;html=1;whiteSpace=wrap;verticalAlign=top;align=left;fontSize=11;fontColor=#333333;fontStyle=1;strokeColor=none;fillColor=none;spacing=0;" value="/menu · /pedidos" vertex="1">
+          <mxGeometry height="18" width="160" x="238" y="296" as="geometry" />
+        </mxCell>
+        <mxCell id="e_px_caja" edge="1" parent="1" source="proxy" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5000;exitY=1.0000;exitDx=0;exitDy=0;entryX=0.5000;entryY=0.0000;entryDx=0;entryDy=0;strokeColor=#333333;strokeWidth=2;endArrow=block;endFill=1;" target="caja">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="820" y="280" />
+              <mxPoint x="610" y="280" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="t_px_caja" parent="1" style="text;html=1;whiteSpace=wrap;verticalAlign=top;align=left;fontSize=11;fontColor=#333333;fontStyle=1;strokeColor=none;fillColor=none;spacing=0;" value="/caja/" vertex="1">
+          <mxGeometry height="18" width="160" x="618" y="296" as="geometry" />
+        </mxCell>
+        <mxCell id="e_px_est" edge="1" parent="1" source="proxy" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5000;exitY=1.0000;exitDx=0;exitDy=0;entryX=0.5000;entryY=0.0000;entryDx=0;entryDy=0;strokeColor=#333333;strokeWidth=2;endArrow=block;endFill=1;" target="estadisticas">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="820" y="280" />
+              <mxPoint x="990" y="280" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="t_px_est" parent="1" style="text;html=1;whiteSpace=wrap;verticalAlign=top;align=left;fontSize=11;fontColor=#333333;fontStyle=1;strokeColor=none;fillColor=none;spacing=0;" value="/estadisticas" vertex="1">
+          <mxGeometry height="18" width="160" x="998" y="296" as="geometry" />
+        </mxCell>
+        <mxCell id="e_sql" edge="1" parent="1" source="api" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.2500;exitY=1.0000;exitDx=0;exitDy=0;entryX=0.2500;entryY=0.0000;entryDx=0;entryDy=0;strokeColor=#1F5FBF;strokeWidth=2;endArrow=block;endFill=1;" target="postgres">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="t_sql" parent="1" style="text;html=1;whiteSpace=wrap;verticalAlign=top;align=left;fontSize=11;fontColor=#1F5FBF;fontStyle=1;strokeColor=none;fillColor=none;spacing=0;" value="SQL :5432 (psycopg)" vertex="1">
+          <mxGeometry height="18" width="200" x="158" y="520" as="geometry" />
+        </mxCell>
+        <mxCell id="e_k_api" edge="1" parent="1" source="api" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.8125;exitY=1.0000;exitDx=0;exitDy=0;entryX=0.0000;entryY=0.5000;entryDx=0;entryDy=0;strokeColor=#7B3FA0;strokeWidth=2;endArrow=block;endFill=1;" target="kafka">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="330" y="505" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_k_caja" edge="1" parent="1" source="caja" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5000;exitY=1.0000;exitDx=0;exitDy=0;entryX=0.1481;entryY=0.0000;entryDx=0;entryDy=0;strokeColor=#7B3FA0;strokeWidth=2;endArrow=block;endFill=1;" target="kafka">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_k_est" edge="1" parent="1" source="estadisticas" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5000;exitY=1.0000;exitDx=0;exitDy=0;entryX=0.5000;entryY=0.0000;entryDx=0;entryDy=0;strokeColor=#7B3FA0;strokeWidth=2;endArrow=block;endFill=1;" target="kafka">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_k_not" edge="1" parent="1" source="notificaciones" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5000;exitY=1.0000;exitDx=0;exitDy=0;entryX=0.8519;entryY=0.0000;entryDx=0;entryDy=0;strokeColor=#7B3FA0;strokeWidth=2;endArrow=block;endFill=1;" target="kafka">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_k_fact" edge="1" parent="1" source="kafka" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.1481;exitY=1.0000;exitDx=0;exitDy=0;entryX=0.5000;entryY=0.0000;entryDx=0;entryDy=0;strokeColor=#7B3FA0;strokeWidth=2;endArrow=block;endFill=1;" target="facturacion">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_k_coc" edge="1" parent="1" source="kafka" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5000;exitY=1.0000;exitDx=0;exitDy=0;entryX=0.5000;entryY=0.0000;entryDx=0;entryDy=0;strokeColor=#7B3FA0;strokeWidth=2;endArrow=block;endFill=1;" target="cocina">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_kinit" edge="1" parent="1" source="kafkainit" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.5000;exitY=0.0000;exitDx=0;exitDy=0;entryX=0.8519;entryY=1.0000;entryDx=0;entryDy=0;strokeColor=#777777;strokeWidth=2;endArrow=block;endFill=1;dashed=1;" target="kafka">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="t_kinit" parent="1" style="text;html=1;whiteSpace=wrap;verticalAlign=top;align=left;fontSize=11;fontColor=#555555;strokeColor=none;fillColor=none;spacing=0;" value="crea topics" vertex="1">
+          <mxGeometry height="18" width="160" x="1378" y="560" as="geometry" />
+        </mxCell>
+        <mxCell id="e_grpc" edge="1" parent="1" source="facturacion" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.0000;exitY=0.5000;exitDx=0;exitDy=0;entryX=0.0000;entryY=0.5000;entryDx=0;entryDy=0;strokeColor=#2E8B57;strokeWidth=2;endArrow=block;endFill=1;" target="caja">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="420" y="645" />
+              <mxPoint x="420" y="390" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="t_grpc" parent="1" style="text;html=1;whiteSpace=wrap;verticalAlign=top;align=right;fontSize=11;fontColor=#2E8B57;fontStyle=1;strokeColor=none;fillColor=none;spacing=0;" value="gRPC :50051" vertex="1">
+          <mxGeometry height="18" width="115" x="300" y="560" as="geometry" />
+        </mxCell>
+        <mxCell id="e_v1" edge="1" parent="1" source="postgres" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.2500;exitY=1.0000;exitDx=0;exitDy=0;entryX=0.2500;entryY=0.0000;entryDx=0;entryDy=0;strokeColor=#1F5FBF;strokeWidth=2;endArrow=block;endFill=1;" target="datos_pg">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_v2" edge="1" parent="1" source="secreto" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.0625;exitY=0.0000;exitDx=0;exitDy=0;entryX=0.8125;entryY=1.0000;entryDx=0;entryDy=0;strokeColor=#1F5FBF;strokeWidth=2;endArrow=block;endFill=1;" target="postgres">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="470" y="760" />
+              <mxPoint x="330" y="760" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="t_v2" parent="1" style="text;html=1;whiteSpace=wrap;verticalAlign=top;align=left;fontSize=10;fontColor=#1F5FBF;strokeColor=none;fillColor=none;spacing=0;" value="lee la clave (ro): POSTGRES_PASSWORD_FILE / DB_CLAVE_ARCHIVO" vertex="1">
+          <mxGeometry height="30" width="320" x="345" y="722" as="geometry" />
+        </mxCell>
+        <mxCell id="e_v3" edge="1" parent="1" source="clavebd" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;exitX=0.0000;exitY=0.5000;exitDx=0;exitDy=0;entryX=1.0000;entryY=0.5000;entryDx=0;entryDy=0;strokeColor=#777777;strokeWidth=2;endArrow=block;endFill=1;dashed=1;" target="secreto">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="t_v3" parent="1" style="text;html=1;whiteSpace=wrap;verticalAlign=top;align=left;fontSize=10;fontColor=#555555;strokeColor=none;fillColor=none;spacing=0;" value="escribe" vertex="1">
+          <mxGeometry height="18" width="50" x="776" y="838" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
