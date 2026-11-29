@@ -3,6 +3,7 @@ import logging
 from contextlib import asynccontextmanager
 from typing import Annotated
 
+import psycopg
 import uvicorn
 from fastapi import FastAPI, Header, Request, Response
 from fastapi.exceptions import RequestValidationError
@@ -54,6 +55,11 @@ def crear_app(servicio, consumidor=None):
     @app.exception_handler(ErrorApi)
     async def manejar_error_api(request: Request, error: ErrorApi):
         return respuesta_error(error.estado_http, error.codigo, error.mensaje)
+
+    @app.exception_handler(psycopg.OperationalError)
+    async def manejar_bd_caida(request: Request, error: psycopg.OperationalError):
+        log.warning("Base de datos no disponible: %s", error)
+        return respuesta_error(503, "SERVICIO_NO_DISPONIBLE", "Base de datos no disponible, intente de nuevo")
 
     @app.exception_handler(RequestValidationError)
     async def manejar_validacion(request: Request, error: RequestValidationError):
