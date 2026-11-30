@@ -1,12 +1,50 @@
 # Bitácora de uso de IA — Práctica 03
 
-La IA se usó como asistente, no como autora. Las decisiones de despliegue y los ADR son del equipo. Cada integrante registra sus propias consultas: qué preguntó, qué respondió la herramienta, qué hizo con la respuesta y en qué casos la IA se equivocó o no aplicaba a nuestro sistema.
-
 ---
 
 ## Integrante: David Larriva
 
+Herramienta: **Claude Code** (Anthropic). Fechas: 26 al 28/11/2026.
 
+Claude me ayudó a construir la parte técnica: los Dockerfiles, el `docker-compose.yml`, el proxy y la base de datos. Partimos de los ejemplos de las diapositivas de clase (Dockerfile de Python, PostgreSQL con volúmenes y Docker Compose). Las decisiones las tomé yo, y revisé el código antes de cada commit.
+
+### Consulta 1 — Plan de trabajo
+
+- **Qué pregunté:** le pasé la consigna y las diapositivas y le pedí un plan por partes según la rúbrica.
+- **Qué respondió:** un plan por fases (repo base, Dockerfiles, Compose con proxy y réplicas, PostgreSQL) y un reparto con Caro.
+- **Qué hice con la respuesta:** aprobé el plan, pero pedí que fuera lo más simple posible. Decidí copiar solo el código de la P02, sin la documentación vieja, y enlazar los escenarios de calidad en vez de copiarlos.
+- **¿Error o no aplicaba?:** ninguno.
+
+### Consulta 2 — Dockerfiles
+
+- **Qué pregunté:** un Dockerfile por servicio, siguiendo el ejemplo de Python de las diapositivas.
+- **Qué respondió:** seis Dockerfiles con versión fija (`python:3.14.5-slim`), usuario sin root, primero las dependencias y después el código, y un `.dockerignore`. También propuso pasar a variables de entorno la dirección y el puerto de gRPC, que estaban escritos como `localhost`.
+- **Qué hice con la respuesta:** revisé cada línea y construí las imágenes. Quité del `requirements.txt` lo que solo servía para pruebas.
+- **¿Error o no aplicaba?:** ninguno.
+
+### Consulta 3 — Compose, proxy, réplicas y redes
+
+- **Qué pregunté:** levantar todo con un solo comando, con la API en 2 réplicas detrás de un proxy como única entrada.
+- **Qué respondió:** el Compose con Nginx como único puerto publicado, 2 réplicas de la API, dos redes (una interna sin salida), healthchecks y `depends_on` con condición.
+- **Qué hice con la respuesta:** probé el flujo completo por el proxy, el escalado en vivo y que los puertos internos no respondan desde fuera.
+- **¿Error o no aplicaba?:**
+  - Para simular la caída de un contenedor, la IA usó `docker kill`, pero Docker lo toma como parada manual y no lo reinicia. Lo probamos de nuevo haciendo que el proceso termine solo, y ahí sí se recuperó.
+  - La diapositiva de Compose da a entender que `depends_on` espera a que la base de datos esté lista. No es así: sin `condition: service_healthy` solo espera a que el contenedor arranque.
+  - La tilde del nombre de la carpeta (`Dockerización-P03`) rompía la construcción de las imágenes. Renombré la carpeta.
+
+### Consulta 4 — Base de datos y contraseña
+
+- **Qué pregunté:** guardar los pedidos en PostgreSQL. También le planteé que la consigna pide "sin pasos manuales" y "sin credenciales en el repo" a la vez.
+- **Qué respondió:** dos opciones para la contraseña: copiar un `.env` a mano, o generarla sola la primera vez en un volumen. Además, pasó los pedidos y las claves de idempotencia de la memoria a tablas, con la misma lógica que ya tenía la API.
+- **Qué hice con la respuesta:** elegí que la contraseña se genere sola. Probé la persistencia tras bajar y levantar el sistema, y que la misma clave no cree dos pedidos aunque caiga en réplicas distintas.
+- **¿Error o no aplicaba?:** la primera versión respondía 500 cuando la base de datos estaba caída. Decidí que responda 503, igual que cuando cae Kafka.
+
+### Consulta 5 — Clon limpio y guía para Caro
+
+- **Qué pregunté:** probar el repo como lo haría el profesor y preparar una guía con lo que le tocaba a Caro.
+- **Qué respondió:** clonó desde GitHub sin caché ni `.env`, levantó todo y repitió las pruebas. Después armó la guía con los comandos de las evidencias.
+- **Qué hice con la respuesta:** le pasé la guía a Caro y acordamos repetir el clon limpio en su computadora antes de la defensa.
+- **¿Error o no aplicaba?:** ninguno.
 
 ---
 
