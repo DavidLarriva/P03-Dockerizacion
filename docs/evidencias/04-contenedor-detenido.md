@@ -29,7 +29,7 @@ docker start campusbite-api-1
 
 **Explicación:**
 
-El sistema cuenta con dos réplicas de la API detrás del proxy Nginx. Cuando una réplica deja de estar disponible, Nginx puede reenviar las solicitudes a la otra instancia. Esto permite mantener la atención de las solicitudes durante la caída de una réplica.
+Las 50 solicitudes respondieron `201`, sin ningún error. No lo esperábamos: pensábamos ver algunos fallos mientras la réplica estaba detenida. La razón es que, cuando Nginx no logra conectarse con una réplica, reintenta la misma solicitud en la otra IP de `api` (`proxy_next_upstream`, activo por defecto). Por eso el cliente no nota la caída de una réplica.
 
 ## Prueba 2: detener PostgreSQL
 
@@ -82,6 +82,10 @@ Se simuló la terminación del proceso principal del contenedor de Cocina para c
 **Comandos ejecutados:**
 
 ```bash
+docker kill campusbite-cocina-1
+
+docker compose ps cocina
+
 docker compose up -d cocina
 
 docker exec campusbite-cocina-1 python -c "import os,signal; os.kill(1, signal.SIGINT)"
@@ -97,7 +101,9 @@ docker inspect -f '{{.State.Status}} reinicios={{.RestartCount}}' campusbite-coc
 
 **Explicación:**
 
-La configuración `restart: unless-stopped` permite que Docker vuelva a iniciar el contenedor cuando su proceso termina inesperadamente. La prueba permite verificar el estado del contenedor y el número de reinicios registrados por Docker.
+Primero probamos con `docker kill` y Cocina **no** volvió: `docker compose ps cocina` sale vacío. Fue un resultado inesperado. Docker cuenta `docker kill` como una parada manual, y `restart: unless-stopped` no reinicia lo que se detuvo a mano.
+
+Para simular una caída real hicimos que el proceso principal terminara solo (SIGINT). Así Docker sí lo levantó de nuevo: `running reinicios=1`.
 
 ## Conclusión
 

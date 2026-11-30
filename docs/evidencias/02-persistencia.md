@@ -32,7 +32,7 @@ docker compose up -d
 
 ![Pedido](/docs/imagenes/02-pedido-persistente.png)
 
-**Volúmenes después de eliminar los contenedores:**
+**Sistema levantado de nuevo y el mismo pedido consultado:**
 
 ![Contenedores](/docs/imagenes/02-volumenes-conservados.png)
 
