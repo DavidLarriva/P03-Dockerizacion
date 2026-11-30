@@ -4,15 +4,15 @@
 
 ## Integrante: David Larriva
 
-Herramienta: **Claude Code** (Anthropic). Fechas: 26 al 28/11/2026.
+Herramienta: **Claude Code** 
 
 Claude me ayudó a construir la parte técnica: los Dockerfiles, el `docker-compose.yml`, el proxy y la base de datos. Partimos de los ejemplos de las diapositivas de clase (Dockerfile de Python, PostgreSQL con volúmenes y Docker Compose). Las decisiones las tomé yo, y revisé el código antes de cada commit.
 
 ### Consulta 1 — Plan de trabajo
 
 - **Qué pregunté:** le pasé la consigna y las diapositivas y le pedí un plan por partes según la rúbrica.
-- **Qué respondió:** un plan por fases (repo base, Dockerfiles, Compose con proxy y réplicas, PostgreSQL) y un reparto con Caro.
-- **Qué hice con la respuesta:** aprobé el plan, pero pedí que fuera lo más simple posible. Decidí copiar solo el código de la P02, sin la documentación vieja, y enlazar los escenarios de calidad en vez de copiarlos.
+- **Qué respondió:** un plan por fases (repo base, Dockerfiles, Compose con proxy y réplicas, PostgreSQL) y un reparto con Carolina.
+- **Qué hice con la respuesta:** aprobé el plan, pero lo hice más simple posible. Decidí copiar solo el código de la P02, sin la documentación vieja, y enlazar los escenarios de calidad en vez de copiarlos.
 - **¿Error o no aplicaba?:** ninguno.
 
 ### Consulta 2 — Dockerfiles
@@ -50,7 +50,7 @@ Claude me ayudó a construir la parte técnica: los Dockerfiles, el `docker-comp
 
 ## Integrante: Carolina Fortmann
 
-Herramienta: **Claude** (Anthropic), en la interfaz web claude.ai. Fecha de todas las consultas: 29/11/2026.
+Herramienta: **Claude** (Anthropic), en la interfaz web claude.ai.
 
 ### Consulta 1 — Plan de trabajo a partir de la consigna y los realizado por mi compañero Larriva
 
